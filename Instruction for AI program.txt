@@ -1,0 +1,20 @@
+Before we start extract the zip file.
+
+-> First step to sucessfully run the program is to install 'Python' on the computer (version 3.7 or higher).
+	- The Pycharm (IDE) was used, which I would recommend to use.
+
+-> Second step: install the 'ollama' library into python.
+	
+	- To install ollama we need to go to the ollama website and follow the instructions provided.
+	
+	- After installation into computer, we need to test the program in the command promt if its installed sucessfully.
+
+	- To check this we need to write in the commant prompt 'ollama run llama3'
+
+	- If the program is running sucessfully we can install the ollama python package.
+
+-> Third step: Install the ollama Python package.
+
+	- in Pycharm bash (terminal) install the official Python library for Ollama using 'pip install ollama'
+
+	- if library package will be installed, we can sucessfully run the provided program.

@@ -1,0 +1,12 @@
+Before we start extract the zip file.
+
+-> First step to sucessfully run the program is to install 'Python' on the computer (version 3.7 or higher).
+	- The Pycharm (IDE) was used, which I would recommend to use 
+
+-> Second step is to install library called 'Tkinter'. 
+
+	- in the command prompt i do recommend to check if Python is installed using: ' python --version'
+	
+	- if python is installed, in the command prompt write 'pip install tk'.
+
+	- This would let run the library 'Tkinter' run into python program and use the application provided. 
