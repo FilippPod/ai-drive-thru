@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 # Store user orders with order numbers
 order_history = {}
@@ -79,15 +80,20 @@ def chat_completion(user, user_input):
     completion = client.chat.completions.create(
         messages=[
             {
+                "role": "system",
+                "content": "You are an employee taking orders at a drive-thru. Only offer items from this menu "
+                           f"(prices in USD): {menu}. Confirm the order and give the total.",
+            },
+            {
                 "role": "user",
                 "content": user_input,
             }
         ],
-        model="gpt-3.5-turbo",
+        model=OPENAI_MODEL,
     )
 
     # Get AI-generated response
-    ai_response = completion['choices'][0]['message']['content']
+    ai_response = completion.choices[0].message.content
 
     # Save the new order to history with a unique order number
     save_user_order(user, user_input)
@@ -117,8 +123,11 @@ def retrieve_menu():
     for category, items in menu.items():
         print(f"\n{category}:")
         for item, price_or_details in items.items():
-            if isinstance(price_or_details, dict):
-                print(f"  {item}: ${price_or_details['price']} (Includes {', '.join(price_or_details['items'])})")
+            if isinstance(price_or_details, dict) and 'price' in price_or_details:
+                print(f"  {item}: ${price_or_details['price']:.2f} (Includes {', '.join(price_or_details['items'])})")
+            elif isinstance(price_or_details, dict):  # nested category, e.g. Juices
+                for sub_item, sub_price in price_or_details.items():
+                    print(f"  {sub_item}: ${sub_price:.2f}")
             else:
                 print(f"  {item}: ${price_or_details:.2f}")
 

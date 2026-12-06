@@ -1,4 +1,7 @@
+import os
 import ollama
+
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3")
 __all__ = ["chat_with_model", "calculate_total", "handle_payment", "modify_order_with_ai", "drive_thru_order_payment"]
 
 ### Function to handle the chat interaction ###
@@ -18,7 +21,7 @@ def chat_with_model(prompt, step=None):
             concise_prompt = prompt  # Default behavior
 
         stream = ollama.chat(
-            model='llama3',
+            model=OLLAMA_MODEL,
             messages=[{'role': 'user', 'content': concise_prompt}],
             stream=True,
         )
@@ -45,6 +48,16 @@ def calculate_total(order, menu):
                             total += sub_details[item]
                             break
     return total
+
+#### Function to check if an item (including nested ones like Juices) is on the menu ####
+def is_on_menu(item, menu):
+    for items in menu.values():
+        if isinstance(items, dict):
+            if item in items:
+                return True
+            if any(isinstance(sub, dict) and 'price' not in sub and item in sub for sub in items.values()):
+                return True
+    return False
 
 #### Function to let the user choose items from the menu ####
 def choose_items_from_menu(menu):
@@ -111,7 +124,7 @@ def modify_order_with_ai(order, menu):
         # Process the user's modification request
         if modification_request.lower().startswith("add "): ## user need to prompt 'add' before the item to add into order
             item_to_add = modification_request[4:].strip()
-            if any(item_to_add in items for items in menu.values() if isinstance(items, dict)):
+            if is_on_menu(item_to_add, menu):
                 order.append(item_to_add)
                 print(f"Added {item_to_add} to your order.")
             else:
@@ -128,7 +141,7 @@ def modify_order_with_ai(order, menu):
             change_parts = modification_request[7:].split(" to ")
             if len(change_parts) == 2:
                 item_to_remove, item_to_add = change_parts[0].strip(), change_parts[1].strip()
-                if item_to_remove in order and any(item_to_add in items for items in menu.values() if isinstance(items, dict)):
+                if item_to_remove in order and is_on_menu(item_to_add, menu):
                     order.remove(item_to_remove)
                     order.append(item_to_add)
                     print(f"Changed {item_to_remove} to {item_to_add} in your order.")
@@ -167,7 +180,8 @@ def suggest_promotions(order, menu):
 def handle_payment(total_amount):
     while True:
         try:
-            payment = float(input(f"Please enter the payment amount (Total: ${total_amount:.2f}): "))
+            payment = round(float(input(f"Please enter the payment amount (Total: ${total_amount:.2f}): ")), 2)
+            total_amount = round(total_amount, 2)
             if payment == total_amount:
                 return "Payment successful. Thank you!"
             elif payment < total_amount:
@@ -258,4 +272,5 @@ menu = {
 }
 
 # Run the drive-thru order payment management system
-drive_thru_order_payment(menu)
+if __name__ == "__main__":
+    drive_thru_order_payment(menu)

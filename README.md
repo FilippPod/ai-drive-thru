@@ -17,8 +17,8 @@ A prototype of how AI could take orders in a drive-thru, plus a tablet interface
 pip install -r requirements.txt
 ```
 
-- **Ollama version:** install [Ollama](https://ollama.com), run `ollama run llama3` once, then `python ai_ordering_assistant_ollama.py`.
-- **OpenAI version:** set the `OPENAI_API_KEY` environment variable (or copy `.env.example` to `.env`), then `python ai_ordering_assistant_openai.py`. Never commit your key.
+- **Ollama version:** install [Ollama](https://ollama.com), run `ollama run llama3` once (or set `OLLAMA_MODEL` to any model you have), then `python ai_ordering_assistant_ollama.py`.
+- **OpenAI version:** set the `OPENAI_API_KEY` environment variable (optional: `OPENAI_MODEL`, default `gpt-4o-mini`) (or copy `.env.example` to `.env`), then `python ai_ordering_assistant_openai.py`. Never commit your key.
 - **Staff GUI:** `python staff_tablet_gui.py`.
 
 The original setup notes are in the `Instruction for ... .txt` files.
